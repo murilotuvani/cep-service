@@ -1,2 +1,3 @@
 # Arquivos do eDNE dos Correios: não versionar (o diretório data/ é versionado sem eles)
 data/**/*.zip
+*.archive.gz

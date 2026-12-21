@@ -26,13 +26,13 @@ class CepControllerTest {
 
     @Test
     void retornaDocumentoDoCep() throws Exception {
-        Document doc = new Document("_id", "01001000").append("tipo", "LOGRADOURO").append("logNu", 1);
+        Document doc = new Document("cep", "01001000").append("tipo", "LOGRADOURO").append("logNu", 1);
         when(repository.findByCep("01001000")).thenReturn(Optional.of(doc));
 
         mvc.perform(get("/01001000"))
                 .andExpect(status().isOk())
                 .andExpect(content().contentTypeCompatibleWith("application/json"))
-                .andExpect(jsonPath("$._id").value("01001000"))
+                .andExpect(jsonPath("$.cep").value("01001000"))
                 .andExpect(jsonPath("$.tipo").value("LOGRADOURO"))
                 .andExpect(jsonPath("$.logNu").value(1));
     }

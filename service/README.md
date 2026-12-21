@@ -13,7 +13,7 @@ GET /{cep}
 
 | Situação | Resposta |
 |---|---|
-| CEP encontrado | `200`, `application/json`, com o documento da collection `cep` |
+| CEP encontrado | `200`, `application/json`, com o documento da collection `cep` (veja abaixo) |
 | CEP não encontrado | `404`, sem corpo |
 | Caminho que não tem 8 dígitos (`/123`, `/01001-000`) | `404` |
 | Método diferente de GET | `405` |
@@ -38,6 +38,16 @@ $env:MONGODB_URI = "mongodb://usuario:senha@localhost:27017/?authSource=admin"; 
 |---|---|---|
 | `MONGODB_URI` | `mongodb://localhost:27017` | Conexão com o MongoDB |
 | `MONGODB_DATABASE` | `cep` | Banco onde está a collection `cep` |
+
+## Log
+
+Cada requisição gera uma linha em INFO com o CEP pesquisado, o status, o tempo total em
+milissegundos (da chegada da requisição até a resposta pronta) e o corpo da resposta:
+
+```
+GET /29230000 cep=29230000 status=200 tempo=2 ms resposta={"cep":"29230000","tipo":"LOCALIDADE",...}
+GET /00000000 cep=00000000 status=404 tempo=1 ms resposta=
+```
 
 ## Exemplos
 
@@ -74,15 +84,18 @@ Exemplo de resposta:
 
 ```json
 {
-  "_id": "29230000",
+  "cep": "29230000",
   "tipo": "LOCALIDADE",
   "uf": "ES",
   "locNu": 1810,
   "locNome": "Anchieta",
   "locNomeAbrev": "Anchieta",
   "locTipo": "M",
-  "locSituacao": "0",
-  "origemNome": "log_localidade",
-  "origemId": 1810
+  "locSituacao": "0"
 }
 ```
+
+A resposta é o documento da collection `cep` com duas diferenças:
+
+- o `_id` sai como `cep`, no início do documento;
+- os campos `origemNome` e `origemId` não são devolvidos.
