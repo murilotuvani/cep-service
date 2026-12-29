@@ -99,3 +99,16 @@ A resposta é o documento da collection `cep` com duas diferenças:
 
 - o `_id` sai como `cep`, no início do documento;
 - os campos `origemNome` e `origemId` não são devolvidos.
+
+
+Ficando apenas com a collection cep.
+```json
+db.getCollectionNames().forEach((name) => {
+  if (name !== "cep") {
+    db.getCollection(name).drop();
+    print("Removida: " + name);
+  }
+});
+```
+
+curl -i http://127.0.0.1:8383/01001000

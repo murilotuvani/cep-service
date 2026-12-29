@@ -14,11 +14,17 @@
     <groupId>br.com.cep</groupId>
     <artifactId>cep-service</artifactId>
     <version>1.0.0-SNAPSHOT</version>
-    <name>cep-service</name>
+    <name>ceps</name>
     <description>Consulta de CEP a partir da collection cep do MongoDB</description>
 
     <properties>
         <java.version>21</java.version>
+        <deploy.user>distsysdeploy</deploy.user>
+        <deploy.host>distsys.com</deploy.host>
+        <deploy.sshKey>${user.home}/.ssh/id_ed25519_distsysdeploy</deploy.sshKey>
+        <deploy.remoteJar>/home/${deploy.user}/ceps.jar</deploy.remoteJar>
+        <maven.deploy.skip>true</maven.deploy.skip>
+        <excludedGroups>e2e</excludedGroups>
     </properties>
 
     <dependencies>
@@ -38,11 +44,59 @@
     </dependencies>
 
     <build>
-        <finalName>cep-service</finalName>
+        <finalName>ceps</finalName>
         <plugins>
             <plugin>
                 <groupId>org.springframework.boot</groupId>
                 <artifactId>spring-boot-maven-plugin</artifactId>
+            </plugin>
+
+            <plugin>
+                <groupId>org.codehaus.mojo</groupId>
+                <artifactId>exec-maven-plugin</artifactId>
+                <version>3.6.4</version>
+                <executions>
+                    <execution>
+                        <id>upload-jar</id>
+                        <phase>deploy</phase>
+                        <goals>
+                            <goal>exec</goal>
+                        </goals>
+                        <configuration>
+                            <executable>scp</executable>
+                            <arguments>
+                                <argument>-o</argument>
+                                <argument>BatchMode=yes</argument>
+                                <argument>-o</argument>
+                                <argument>IdentitiesOnly=yes</argument>
+                                <argument>-i</argument>
+                                <argument>${deploy.sshKey}</argument>
+                                <argument>${project.build.directory}/${project.build.finalName}.jar</argument>
+                                <argument>${deploy.user}@${deploy.host}:${deploy.remoteJar}</argument>
+                            </arguments>
+                        </configuration>
+                    </execution>
+                    <execution>
+                        <id>install-on-server</id>
+                        <phase>deploy</phase>
+                        <goals>
+                            <goal>exec</goal>
+                        </goals>
+                        <configuration>
+                            <executable>ssh</executable>
+                            <arguments>
+                                <argument>-o</argument>
+                                <argument>BatchMode=yes</argument>
+                                <argument>-o</argument>
+                                <argument>IdentitiesOnly=yes</argument>
+                                <argument>-i</argument>
+                                <argument>${deploy.sshKey}</argument>
+                                <argument>${deploy.user}@${deploy.host}</argument>
+                                <argument>sudo -n /usr/local/bin/deploy-ceps.sh ${deploy.remoteJar}</argument>
+                            </arguments>
+                        </configuration>
+                    </execution>
+                </executions>
             </plugin>
         </plugins>
     </build>
